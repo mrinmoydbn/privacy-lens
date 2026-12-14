@@ -12,3 +12,9 @@
 - Added `detector.py`, `verhoeff.py`, `benchmark.py`, and `tests/test_detector.py`. Presets now share the checksum implementation.
 - `pytest -v` passed all 10 tests. Across 24 labeled messages, structured precision was 96.15%, recall was 100%, and F1 was 98.04% (25 true positives, one false positive, zero false negatives).
 - Checked three Aadhaar formats and 500 invalid checksums in each format, with zero invalid Aadhaar matches. Checked that email and UPI spans take precedence over identifiers inside their local parts. An invoice ID with a valid PAN shape was conservatively redacted.
+
+## 3. Encrypted prompt vault
+
+- Added `storage.py`, `vault.py`, and `tests/test_vault.py`. The vault replaces detected values with principal-scoped tokens and stores the values under wrapped per-principal Fernet keys.
+- `pytest -v` passed all 15 tests. Round trips preserved the original text and the database byte check found none of the original detected values.
+- Checked repeat values, literal token text, cross-principal isolation, irreversible masks, wrong keys, and removal of both mappings and the wrapped key. Recreating a principal generates a new key so earlier tokens stay unusable.
