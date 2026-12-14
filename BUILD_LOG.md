@@ -18,3 +18,9 @@
 - Added `storage.py`, `vault.py`, and `tests/test_vault.py`. The vault replaces detected values with principal-scoped tokens and stores the values under wrapped per-principal Fernet keys.
 - `pytest -v` passed all 15 tests. Round trips preserved the original text and the database byte check found none of the original detected values.
 - Checked repeat values, literal token text, cross-principal isolation, irreversible masks, wrong keys, and removal of both mappings and the wrapped key. Recreating a principal generates a new key so earlier tokens stay unusable.
+
+## 4. Consent-aware retrieval and erasure
+
+- Added `retrieval.py`, `rag_store.py`, and `tests/test_rag_erasure.py`. SQLite keeps masked chunks. The two CPU-only rankers index the same eligible snapshot after purpose and consent filtering.
+- `pytest -v` passed all 19 tests. The erasure proof found user A through exact keywords and a vector-only query before deletion. After deletion, neither ranker indexed user A, both other users retained their original chunks, and the signed certificate verified.
+- Checked expired and future consent, replacement of long documents, repeated erasure, and rollback of chunk and vault deletion if the verification probe fails.
