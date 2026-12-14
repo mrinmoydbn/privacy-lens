@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Local Indian PII firewall and consent-aware retrieval demo"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["pydantic>=2.10,<3", "cryptography>=44,<50", "fastapi>=0.119,<0.140", "uvicorn>=0.34,<1"]
+dependencies = ["pydantic>=2.10,<3", "cryptography>=44,<50", "fastapi>=0.119,<0.140", "uvicorn>=0.34,<1", "streamlit>=1.53,<2", "plotly>=6.0,<7"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

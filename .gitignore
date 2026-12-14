@@ -12,3 +12,5 @@ dist/
 *.sqlite3-*
 .env
 .streamlit/secrets.toml
+local.key
+.key-*

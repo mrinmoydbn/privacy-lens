@@ -16,7 +16,7 @@ _UPI_HANDLES = frozenset({
 })
 _AADHAAR = re.compile(r"(?<!\w)(?:[0-9]{12}|[0-9]{4}([ -])[0-9]{4}\1[0-9]{4})(?!\w)")
 _UPI = re.compile(rf"{_ADDRESS_START}(?P<value>{_LOCAL})@(?P<handle>[A-Za-z0-9]+)(?![\w@-]|\.\w)")
-_NAME_PART = r"[A-Z][a-z]+(?:[-'][A-Z]?[a-z]+)?"
+_NAME_PART = r"[A-Z](?:[a-z]+(?:[-'][A-Z]?[a-z]+)?|[-'][A-Z]?[a-z]+)"
 _NAME = re.compile(
     rf"(?<!\w)(?:(?i:customer|patient|employee|applicant|account holder|name)[ \t]*:[ \t]*"
     rf"|(?i:Mr|Ms|Mrs|Dr)\.?[ \t]+)"
@@ -56,9 +56,20 @@ def detect_pii(text: str) -> tuple[PIISpan, ...]:
                 entity=Entity.UPI_ID, start=match.start(), end=match.end(), confidence=.99
             ))
 
-    for match in _NAME.finditer(text):
-        start, end = match.span("name")
-        candidates.append(PIISpan(entity=Entity.PERSON_NAME, start=start, end=end, confidence=.75))
+    known_names = {tuple(m["name"].casefold().split()) for m in _NAME.finditer(text)}
+    if known_names:
+        # Repeated mentions in the same message can lack the identifying label.
+        words = list(re.finditer(r"[^\W\d_]+(?:[-'][^\W\d_]+)*", text))
+        for index in range(len(words)):
+            for length in (3, 2):
+                parts = words[index:index + length]
+                if len(parts) != length or tuple(part.group().casefold() for part in parts) not in known_names:
+                    continue
+                if all(text[left.end():right.start()].isspace() for left, right in zip(parts, parts[1:])):
+                    candidates.append(PIISpan(
+                        entity=Entity.PERSON_NAME, start=parts[0].start(), end=parts[-1].end(), confidence=.75
+                    ))
+                    break
 
     # An address is a single span even when its local part resembles another identifier.
     addresses = {Entity.UPI_ID, Entity.EMAIL}

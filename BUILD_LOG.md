@@ -30,3 +30,10 @@
 - Added `audit.py`, `firewall.py`, `api.py`, and `tests/test_audit_and_api.py`. The API writes operation counts to a linked audit ledger and records a 365-day retention deadline on each row.
 - `pytest -v` passed all 22 tests. A direct SQLite change to row 2 was reported as row 2. A missing tail row was detected as well.
 - Checked each API route, stable keys across restarts, errors that omit request data, and rollback of erasure when the ledger is damaged. Tests use Starlette's HTTPX2 test transport to avoid deprecation warnings.
+
+## 6. Streamlit console and final verification
+
+- Added `ui.py`, `.streamlit/config.toml`, and `tests/test_ui_smoke.py`. Four tabs cover the prompt playground, consent and erasure, the live benchmark, and the audit ledger.
+- The complete `pytest -v` suite passed all 24 tests on Windows with Python 3.14.6. Browser checks confirmed the banking playground and both Plotly charts. The FastAPI launch returned healthy and served the benchmark over loopback.
+- The console uses a temporary database for each session. The erasure test saw the selected principal's hits drop from one to zero. The tamper demo identified the changed row in a copy while the live ledger continued to verify.
+- Checked that repeating a detected contextual name without its label still redacts it. The core is 1,539 lines. The README records launch commands, scope, metrics, and the May 2027 DPDP context.

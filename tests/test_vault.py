@@ -14,7 +14,7 @@ def vault(tmp_path):
 
 
 def test_round_trip_has_no_pii_in_outbound_or_database(vault):
-    text = get_presets()[0].documents[0].text + "\nContact nila@example.invalid; repeat DEMPA1234Q."
+    text = get_presets()[0].documents[0].text + "\nContact nila@example.invalid; repeat DEMPA1234Q for Nila Iyer."
     original_values = {text[s.start:s.end] for s in detect_pii(text)}
     response = vault.redact_prompt(text, "user_A")
     assert "<AADHAAR_" in response.redacted_text
