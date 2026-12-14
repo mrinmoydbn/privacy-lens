@@ -28,6 +28,19 @@ Open [the console](http://127.0.0.1:8501) or [the API reference](http://127.0.0.
 
 For Streamlit Community Cloud, choose `src/privacy_lens/ui.py` as the entry point. The console calls the core directly and provisions a temporary SQLite store per browser session. Public demos are for synthetic data. [Community Cloud deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
 
+## Docker Quickstart
+
+With Docker and the Compose plugin installed, run from the repository root.
+
+```sh
+docker compose up --build
+docker compose ps
+```
+
+Run `docker compose ps` in another terminal to see health status. Compose publishes both services on loopback. The API keeps its SQLite database and installation key together in the `api-data` volume. The UI keeps its own temporary store per browser session. [Streamlit console](http://127.0.0.1:8501) · [FastAPI reference](http://127.0.0.1:8000/docs)
+
+Local verification parsed the Dockerfile, validated Compose against its schema, and checked both health endpoints with the apps running directly. Docker Desktop and the Docker CLI were absent on the verification machine, so the image build remains unverified. [Failure modes and guardrail boundaries](FAILURE_MODES.md)
+
 ## Try the erasure workflow
 
 1. Load the banking or healthcare example in **PII Playground**. Redact it, then inspect the highlighted input, outbound prompt, simulated reply, and local rehydration.
@@ -69,6 +82,23 @@ A synthetic invoice with a valid PAN shape accounts for the false positive. The 
 | `GET /benchmark` | Run the detector evaluation |
 
 The signing key stays local to the installation. Use `Firewall(path).rag.verify_certificate(certificate)` with a parsed `DeletionCertificate` to verify an exported certificate on that installation. Use opaque principal and document IDs because those fields are SQLite metadata. The certificate covers the active store. Backups, filesystem snapshots, external copies, browser input, and exported files fall outside its scope. An administrator with full database control can rebuild the unkeyed ledger and its stored tip, so production use would need an independently protected anchor.
+
+## Performance & Cost Profile
+
+After installing `requirements.txt`, run `python scripts/benchmark.py` from the repository root for JSON output. Add `--smoke` for a shorter run. The profile below used Windows 11, Python 3.14.6, and 50 timed fixture cycles per operation. [Benchmark script](scripts/benchmark.py)
+
+| Local operation | Samples | p50 (ms) | p95 (ms) | Ops/s | Peak Python MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Detect one document | 350 | 0.263 | 0.613 | 3,207.18 | 0.0055 |
+| Redact one prompt with an existing vault key | 350 | 27.906 | 33.222 | 35.82 | 0.0094 |
+| Rehydrate one local reply | 350 | 34.939 | 47.290 | 27.73 | 0.0075 |
+| Re-ingest one preset batch | 150 | 44.463 | 52.332 | 22.21 | 0.0084 |
+| Query the preset corpus | 200 | 47.527 | 88.123 | 18.84 | 0.0452 |
+| Erase one principal | 50 | 55.052 | 67.420 | 17.71 | 0.0312 |
+
+Timings cover serial in-process calls with a temporary SQLite store and a growing audit ledger. The query mix includes a consent-denied request. Erasure fixture resets occur outside timing. Throughput uses summed call times. Peak memory is the largest `tracemalloc` peak per call in a separate fixture cycle and covers Python allocations only.
+
+The run used **0 billed model tokens** and incurred **$0 in model API charges per 1,000 queries**. The app runs offline and simulates replies locally, so no provider pricing assumption applies.
 
 ## India DPDP context
 
