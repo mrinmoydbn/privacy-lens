@@ -59,7 +59,7 @@ class RedactionResponse(Model):
 
 class RehydrationRequest(Model):
     principal_id: Identifier
-    text: Text
+    text: Annotated[str, StringConstraints(min_length=1, max_length=1_200_000)]
 
 
 class RehydrationResponse(Model):

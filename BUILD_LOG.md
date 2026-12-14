@@ -24,3 +24,9 @@
 - Added `retrieval.py`, `rag_store.py`, and `tests/test_rag_erasure.py`. SQLite keeps masked chunks. The two CPU-only rankers index the same eligible snapshot after purpose and consent filtering.
 - `pytest -v` passed all 19 tests. The erasure proof found user A through exact keywords and a vector-only query before deletion. After deletion, neither ranker indexed user A, both other users retained their original chunks, and the signed certificate verified.
 - Checked expired and future consent, replacement of long documents, repeated erasure, and rollback of chunk and vault deletion if the verification probe fails.
+
+## 5. Audit chain and FastAPI
+
+- Added `audit.py`, `firewall.py`, `api.py`, and `tests/test_audit_and_api.py`. The API writes operation counts to a linked audit ledger and records a 365-day retention deadline on each row.
+- `pytest -v` passed all 22 tests. A direct SQLite change to row 2 was reported as row 2. A missing tail row was detected as well.
+- Checked each API route, stable keys across restarts, errors that omit request data, and rollback of erasure when the ledger is damaged. Tests use Starlette's HTTPX2 test transport to avoid deprecation warnings.
